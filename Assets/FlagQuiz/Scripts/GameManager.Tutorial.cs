@@ -150,7 +150,7 @@ namespace FlagQuiz
 
             questionIndex = questions.Count - 1;
             tutorial.Say("You're ready!",
-                "Choose a mode, press <b>Play</b>, then pick a level.\n\n" +
+                "Click a mode, then pick a level. <b>Globe Challenge</b> starts at once.\n\n" +
                 "50% right = 1 star and opens the next level. 70% = 2 stars, 90% = 3.\n\n" +
                 "Speaker icon: volume. <b>Esc</b>: back.",
                 "Start playing", EndPractice);

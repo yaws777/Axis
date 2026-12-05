@@ -31,7 +31,9 @@ namespace FlagQuiz
         }
 
         [Header("Rules")]
+        [Tooltip("Questions in World Mix.")]
         [Min(1)] public int questionsPerStage = 10;
+        [Min(1)] public int questionsPerContinent = 5;
         [Tooltip("Answer time for level 1, 2, ... Less time makes later levels harder.")]
         public float[] secondsPerLevel = { 20f, 17f, 15f, 13f, 11f, 10f, 8f };
         [Min(0f)] public float feedbackSeconds = 1.4f;
@@ -65,8 +67,7 @@ namespace FlagQuiz
 
         [Header("Main Menu")]
         [Tooltip("Order: Guess the Flag, Guess the Country, Guess the Capital")]
-        public Button[] modeButtons;
-        public Button playButton;
+        public Button[] modeButtons; // The Globe Challenge button is added at run time.
         public Button menuBackButton;
         public Image menuBackIcon; // House picture on the title screen button.
         public TMP_Text slotText;
@@ -131,6 +132,9 @@ namespace FlagQuiz
         {
             loaded = loader.Load();
             SaveSystem.MigrateOldProgress();
+            SetUpModeMenu(); // Before wiring and the theme, so the new button gets both.
+            SetUpGlobe();
+            PlaceSoundButton();
             WireButtons();
             CreateCredits();
             slotMenu.CreateRenameButtons(); // Before the theme, so they get styled too.
@@ -235,7 +239,7 @@ namespace FlagQuiz
             for (int i = 0; i < modeButtons.Length; i++)
             {
                 var chosen = (GameMode)i; // Local copy for the closure.
-                OnClick(modeButtons[i], () => SelectMode(chosen));
+                OnClick(modeButtons[i], () => OpenMode(chosen));
             }
 
             OnClick(newGameButton, () => ShowSlots(true));
@@ -244,7 +248,6 @@ namespace FlagQuiz
             OnClick(menuBackButton, ShowTitle);
             menuBackIcon.sprite = QuizSprites.Home;
 
-            OnClick(playButton, ShowStageSelect);
             OnClick(stageBackButton, () => ShowPanel(mainMenuPanel));
 
             foreach (StageButtonUI stage in stageButtons)
@@ -261,7 +264,11 @@ namespace FlagQuiz
             }
 
             OnClick(quitButton, QuitStage);
-            OnClick(nextStageButton, () => StartStage(nextContinent));
+            OnClick(nextStageButton, () =>
+            {
+                if (mode == GameMode.GuessGlobe) StartChallenge();
+                else StartStage(nextContinent);
+            });
             OnClick(mainMenuButton, () => ShowPanel(mainMenuPanel));
         }
 
@@ -329,7 +336,7 @@ namespace FlagQuiz
             ShowPanel(mainMenuPanel);
             string saveName = SaveSystem.Name(slot);
             slotText.text = saveName.Length > 0 ? saveName : $"Save slot {slot + 1}";
-            playButton.interactable = loaded;
+            foreach (Button button in modeButtons) button.interactable = loaded;
             SelectMode(SaveSystem.LastMode(slot));
         }
 
@@ -362,6 +369,14 @@ namespace FlagQuiz
             Pop(modeButtons[(int)mode]);
         }
 
+        // One click on a mode enters it.
+        private void OpenMode(GameMode chosen)
+        {
+            SelectMode(chosen);
+            if (chosen == GameMode.GuessGlobe) StartChallenge();
+            else ShowStageSelect();
+        }
+
         private void ShowStageSelect()
         {
             stageSelectTitle.text = "Select Stage - " + ModeTitle(mode);
@@ -369,7 +384,7 @@ namespace FlagQuiz
             foreach (StageButtonUI stage in stageButtons)
             {
                 int questionCount =
-                    Mathf.Min(questionsPerStage, loader.MaxQuestions(stage.continent));
+                    Mathf.Min(QuestionsFor(stage.continent), loader.MaxQuestions(stage.continent));
                 bool hasCountries = questionCount > 0;
                 bool unlocked = IsUnlocked(stage.continent);
                 stage.button.interactable = unlocked && hasCountries;
@@ -394,7 +409,7 @@ namespace FlagQuiz
 
         private void StartStage(Continent chosen)
         {
-            questions = loader.BuildQuiz(chosen, questionsPerStage);
+            questions = loader.BuildQuiz(chosen, QuestionsFor(chosen));
             if (questions.Count == 0)
             {
                 Debug.LogWarning($"[FlagQuiz] No countries for {chosen}.");
@@ -402,11 +417,7 @@ namespace FlagQuiz
             }
 
             continent = chosen;
-            questionIndex = 0;
-            score = 0;
-            shownScore = 0f;
-            streak = 0;
-            correctCount = 0;
+            ResetRound();
 
             continentText.text = $"Lv {(int)continent + 1}  {ContinentNames.Display(continent)}";
             questionSeconds = SecondsFor(continent);
@@ -414,11 +425,24 @@ namespace FlagQuiz
             ShowQuestion();
         }
 
+        private void ResetRound()
+        {
+            questionIndex = 0;
+            score = 0;
+            shownScore = 0f;
+            streak = 0;
+            correctCount = 0;
+        }
+
+        private int QuestionsFor(Continent c) =>
+            c == Continent.WorldMix ? questionsPerStage : questionsPerContinent;
+
         private void QuitStage()
         {
             awaitingAnswer = false;
             StopAllCoroutines();
-            ShowStageSelect();
+            if (mode == GameMode.GuessGlobe) ShowPanel(mainMenuPanel); // It has no stages.
+            else ShowStageSelect();
         }
 
         private void ShowQuestion()
@@ -428,19 +452,21 @@ namespace FlagQuiz
             QuizQuestion question = questions[questionIndex];
             bool flagIsPrompt = mode == GameMode.GuessCountry;
             bool flagIsAnswer = mode == GameMode.GuessFlag;
+            bool onGlobe = mode == GameMode.GuessGlobe;
+            SetGlobeLayout(onGlobe);
 
             questionCounterText.text = $"{questionIndex + 1}/{questions.Count}";
             UpdateScoreHud();
 
             // Center display: a flag, or a country name.
             promptFlagImage.gameObject.SetActive(flagIsPrompt);
-            promptText.gameObject.SetActive(!flagIsPrompt);
+            promptText.gameObject.SetActive(!flagIsPrompt && !onGlobe);
             if (flagIsPrompt)
             {
                 instructionText.text = "Which country has this flag?";
                 ShowFlag(promptFlagImage, promptFlagLabel, question.correct);
             }
-            else
+            else if (!onGlobe)
             {
                 instructionText.text = flagIsAnswer ? "Pick the flag of" : "What is the capital of";
                 promptText.text = question.correct.countryName;
@@ -479,7 +505,8 @@ namespace FlagQuiz
 
             timeLeft = questionSeconds;
             UpdateTimerBar();
-            awaitingAnswer = true;
+            awaitingAnswer = !onGlobe;
+            if (onGlobe) StartCoroutine(SpinThenAsk(question)); // Answers open when it stops.
         }
 
         private void ShowFlag(Image image, TMP_Text label, CountryData country)
@@ -569,12 +596,14 @@ namespace FlagQuiz
             float accuracy = (float)correctCount / questions.Count;
             int stars = StarsFor(accuracy);
             bool newBest = score > GetBest(continent);
+            bool onGlobe = mode == GameMode.GuessGlobe;
 
             if (newBest) SaveSystem.SetBest(slot, mode, continent, score);
             if (stars > GetStars(continent)) SaveSystem.SetStars(slot, mode, continent, stars);
             SaveSystem.Touch(slot);
 
-            summaryTitleText.text = stars > 0 ? "Stage Complete!" : "Stage Failed";
+            string what = onGlobe ? "Challenge" : "Stage";
+            summaryTitleText.text = stars > 0 ? $"{what} Complete!" : $"{what} Failed";
             accuracyText.text =
                 $"Accuracy: {Mathf.RoundToInt(accuracy * 100f)}%  ({correctCount}/{questions.Count})";
 
@@ -589,7 +618,7 @@ namespace FlagQuiz
                            && IsUnlocked(candidate)
                            && loader.MaxQuestions(candidate) > 0;
             nextContinent = hasNext ? candidate : continent;
-            nextStageLabel.text = hasNext ? "Next Stage" : "Retry";
+            nextStageLabel.text = onGlobe ? "Play Again" : hasNext ? "Next Stage" : "Retry";
 
             if (stars > 0 && AudioManager.Instance != null) AudioManager.Instance.PlayStageClear();
             ShowPanel(summaryPanel);
@@ -597,7 +626,8 @@ namespace FlagQuiz
             StartCoroutine(CountUpFinalScore(newBest));
 
             // Clearing the last level ends the game.
-            if (stars > 0 && continent == Continent.WorldMix) StartCoroutine(RollEndCredits());
+            // The challenge saves its stars under World Mix but is not the last level.
+            if (stars > 0 && !onGlobe && continent == Continent.WorldMix) StartCoroutine(RollEndCredits());
         }
 
         private IEnumerator RollEndCredits()
@@ -675,6 +705,7 @@ namespace FlagQuiz
             {
                 case GameMode.GuessFlag: return "Guess the Flag";
                 case GameMode.GuessCountry: return "Guess the Country";
+                case GameMode.GuessGlobe: return "Globe Challenge";
                 default: return "Guess the Capital";
             }
         }

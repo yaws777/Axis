@@ -16,6 +16,7 @@ A flag, country and capital quiz.
 
 ## Controls and effects
 
+- Click a mode to enter it. There is no Play button.
 - Mouse or touch: pick buttons. Drag empty space to spin the Earth. Click it for a ripple.
 - Keyboard: `1`-`4` answer (top left, top right, bottom left, bottom right). `Esc` goes back.
 - Buttons grow on hover and shrink on press. A locked stage shakes when clicked.
@@ -66,7 +67,7 @@ Canvas                 (Screen Space - Overlay, CanvasScaler 1920x1080, match 0.
   EarthBackground      (first child: Image, EarthBackground)
   TitlePanel           NewGameButton, LoadGameButton, TutorialButton
   SlotPanel            (SlotMenu) Slot0-2, BackButton, Confirm, NameEntry
-  MainMenuPanel        SlotName, TitleButton, TitlePlate, Title, Subtitle, ModeHeader, Mode0-2, PlayButton, Hint
+  MainMenuPanel        SlotName, TitleButton, TitlePlate, Title, Subtitle, ModeHeader, Mode0-2, Hint
   StageSelectPanel     Title, Stage_Asia ... Stage_WorldMix, BackButton
   GameplayPanel
     ContinentName, QuestionCounter, Score, Streak, QuitButton
@@ -132,6 +133,9 @@ Canvas                 (Screen Space - Overlay, CanvasScaler 1920x1080, match 0.
 | `Scripts/TutorialScreen.cs` | Tutorial coach box |
 | `Scripts/GameManager.Tutorial.cs` | Practice game steps |
 | `Scripts/GameManager.cs` | State, scoring, timer, unlocking, panels |
+| `Scripts/GameManager.Challenge.cs` | Globe Challenge and run-time layout changes |
+| `Scripts/GlobeData.cs` | Country borders and distances |
+| `Scripts/GlobeView.cs` | Spinning globe with the highlighted country |
 | `Scripts/AudioManager.cs` | Music, sound effects, saved volumes |
 | `Scripts/SynthSounds.cs` | Sounds and music generated in code |
 | `Scripts/SettingsMenu.cs` | Volume window |
@@ -141,18 +145,21 @@ Canvas                 (Screen Space - Overlay, CanvasScaler 1920x1080, match 0.
 | `Scripts/PanelIntro.cs` | Panel fade-in |
 | `Scripts/FloatingText.cs` | Rising points text |
 | `Editor/QuizSceneBuilder.cs` | Scene builder and flag import settings |
+| `Editor/StoppedViewPreview.cs` | Shows the last run's title screen in the stopped Game view. Turn it off under **Tools > Flag Quiz > Show Latest Look When Stopped** to edit the title screen |
 
 ## Rules of the game
 
 - Modes: *Guess the Flag* shows a name and 4 flags. *Guess the Country* shows a flag and 4 names.
   *Guess the Capital* shows a country and 4 capitals.
-- Questions are asked only about the countries marked `"isQuestion": true` in
-  `countries.json` (the original 30, 5 per continent). A continent stage has 5 questions and
-  World Mix has 10.
-- Wrong options come from the same continent and are never asked, so they are never the answer
-  to another question. They repeat only when the spare countries run out: in a South America
-  stage (7 spare for 15 wrong options) and an Oceania stage (9 spare), and possibly World Mix.
+- Any country can be asked. A continent stage has 5 questions and World Mix has 10, picked
+  at random. Playing a stage again asks new countries until all of them had a turn.
 - Wrong answers come from the same continent as the right answer.
+- *Globe Challenge* has 18 questions, 3 from each of the 6 continents, in random order. The
+  globe spins, stops, zooms in and highlights a country. The wrong options are 3 of its 5
+  nearest countries. There are 15 seconds per question after the globe stops. Very small
+  countries are never asked, because they are too hard to see.
+- Borders come from Natural Earth 1:50m (public domain), reduced to
+  `Assets/Resources/country_shapes.json`.
 - Points = (100 + time bonus up to 100) x streak multiplier (x1, x1.25, ... max x2).
 - Stars: 50% = 1, 70% = 2, 90% = 3. Below 50% = 0.
 - Levels, easiest first: 1 Asia, 2 Europe, 3 North America, 4 South America, 5 Africa,
@@ -184,14 +191,14 @@ To reset progress, right-click the **GameManager** component header and choose *
 ### Sound
 
 Sound effects and the music loop are generated in code. To use your own, drag clips into the
-fields of the AudioManager. The speaker icon (bottom right) opens two volume sliders, for
+fields of the AudioManager. The speaker icon (top right) opens two volume sliders, for
 music and for effects. The game pauses while that window is open, and the volumes are saved.
 If you hear nothing, check that **Mute Audio** is off in the Game view toolbar.
 
 ### Edit countries
 
 `countries.json` has one line per country; each needs a PNG in `Resources/Flags`.
-Add `"isQuestion": true` to ask about a country. A continent needs at least 3 countries
-without it.
+A continent needs at least 4 countries. A new country also needs borders in
+`country_shapes.json` to appear in the Globe Challenge.
 `continent` must be `Africa`, `Asia`, `Europe`, `North America`, `South America` or `Oceania`.
 Where a country has several or disputed capitals, the file holds one pick. Change it if needed.

@@ -239,8 +239,6 @@ namespace FlagQuiz.EditorTools
                     0.32f, top - 0.1f, 0.68f, top, out _);
             }
 
-            game.playButton = TextButton("PlayButton", panel, "Play",
-                0.38f, 0.1f, 0.62f, 0.23f, out _);
         }
 
         private static void BuildStageSelect(RectTransform canvas, GameManager game)
@@ -291,9 +289,9 @@ namespace FlagQuiz.EditorTools
                 0.28f, 0.91f, 0.4f, 0.98f);
             game.scoreText = Label("Score", panel, "Score 0", 40, 0.42f, 0.91f, 0.62f, 0.98f);
             game.streakText = Label("Streak", panel, "Streak 0  x1", 40,
-                0.63f, 0.91f, 0.86f, 0.98f);
+                0.63f, 0.91f, 0.81f, 0.98f);
             game.quitButton = TextButton("QuitButton", panel, "Quit",
-                0.88f, 0.915f, 0.98f, 0.975f, out _);
+                0.82f, 0.915f, 0.92f, 0.975f, out _);
 
             RectTransform bar = ImageBox("TimerBar", panel, new Color(0.2f, 0.22f, 0.3f),
                 0.02f, 0.875f, 0.98f, 0.895f).rectTransform;
@@ -384,7 +382,7 @@ namespace FlagQuiz.EditorTools
 
             // Square speaker button: an icon instead of a word.
             menu.openButton = TextButton("SoundButton", root, "",
-                0.935f, 0.015f, 0.985f, 0.104f, out TMP_Text unused);
+                0.935f, 0.896f, 0.985f, 0.985f, out TMP_Text unused);
             UnityEngine.Object.DestroyImmediate(unused.gameObject);
             menu.openIcon = ImageBox("Icon", (RectTransform)menu.openButton.transform, Color.white,
                 0.14f, 0.14f, 0.86f, 0.86f);

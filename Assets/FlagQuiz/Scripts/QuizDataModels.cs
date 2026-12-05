@@ -7,7 +7,8 @@ namespace FlagQuiz
     {
         GuessFlag,      // Prompt: country name. Answers: flags.
         GuessCountry,   // Prompt: flag. Answers: country names.
-        GuessCapital    // Prompt: country name. Answers: capital cities.
+        GuessCapital,   // Prompt: country name. Answers: capital cities.
+        GuessGlobe      // Prompt: country on the globe. Answers: nearby country names.
     }
 
     // Declaration order is the level order, easiest first. It is also the unlock order.
@@ -30,7 +31,6 @@ namespace FlagQuiz
         public string capitalName;
         public string continent;      // "Africa", "North America", ...
         public string flagSpriteName; // File name in Resources/Flags, without extension.
-        public bool isQuestion;       // True: can be asked. False: only used as a wrong option.
     }
 
     /// <summary>Root object of countries.json (JsonUtility cannot parse a top-level array).</summary>

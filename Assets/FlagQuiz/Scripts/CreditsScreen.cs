@@ -348,7 +348,7 @@ namespace FlagQuiz
             Text("Hint", "Hold or Space: faster  |  Drag or wheel: move  |  Click: stars  |  Esc: close",
                 26, new Color(1f, 1f, 1f, 0.55f), 0.02f, 0.93f, 0.8f, 0.98f);
 
-            skipButton = CopyButton(template, transform, "Skip", 0.86f, 0.91f, 0.98f, 0.975f);
+            skipButton = CopyButton(template, transform, "Skip", 0.8f, 0.91f, 0.92f, 0.975f); // Left of the speaker.
             replayButton = CopyButton(template, transform, "Replay", 0.28f, 0.3f, 0.48f, 0.42f);
             backButton = CopyButton(template, transform, "Back", 0.52f, 0.3f, 0.72f, 0.42f);
 

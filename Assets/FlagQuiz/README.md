@@ -133,7 +133,7 @@ Canvas                 (Screen Space - Overlay, CanvasScaler 1920x1080, match 0.
 | `Scripts/TutorialScreen.cs` | Tutorial coach box |
 | `Scripts/GameManager.Tutorial.cs` | Practice game steps |
 | `Scripts/GameManager.cs` | State, scoring, timer, unlocking, panels |
-| `Scripts/GameManager.Challenge.cs` | Globe Challenge and run-time layout changes |
+| `Scripts/GameManager.Challenge.cs` | Challenge Mode and run-time layout changes |
 | `Scripts/GlobeData.cs` | Country borders and distances |
 | `Scripts/GlobeView.cs` | Spinning globe with the highlighted country |
 | `Scripts/AudioManager.cs` | Music, sound effects, saved volumes |
@@ -154,7 +154,7 @@ Canvas                 (Screen Space - Overlay, CanvasScaler 1920x1080, match 0.
 - Any country can be asked. A continent stage has 5 questions and World Mix has 10, picked
   at random. Playing a stage again asks new countries until all of them had a turn.
 - Wrong answers come from the same continent as the right answer.
-- *Globe Challenge* has 18 questions, 3 from each of the 6 continents, in random order. The
+- *Challenge Mode* has 18 questions, 3 from each of the 6 continents, in random order. The
   globe spins, stops, zooms in and highlights a country. The wrong options are 3 of its 5
   nearest countries. There are 15 seconds per question after the globe stops. Very small
   countries are never asked, because they are too hard to see.
@@ -199,6 +199,6 @@ If you hear nothing, check that **Mute Audio** is off in the Game view toolbar.
 
 `countries.json` has one line per country; each needs a PNG in `Resources/Flags`.
 A continent needs at least 4 countries. A new country also needs borders in
-`country_shapes.json` to appear in the Globe Challenge.
+`country_shapes.json` to appear in the Challenge Mode.
 `continent` must be `Africa`, `Asia`, `Europe`, `North America`, `South America` or `Oceania`.
 Where a country has several or disputed capitals, the file holds one pick. Change it if needed.

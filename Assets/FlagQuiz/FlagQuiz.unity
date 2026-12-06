@@ -16635,7 +16635,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4b245221b91a5c4d91abf2da045c63e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlagQuiz.GameManager
-  questionsPerStage: 10
+  questionsPerStage: 5
   secondsPerLevel:
   - 20
   - 17

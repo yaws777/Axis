@@ -64,6 +64,7 @@ namespace FlagQuiz
             {
                 case Continent.NorthAmerica: return "North America";
                 case Continent.SouthAmerica: return "South America";
+                case Continent.Oceania: return "Australia"; // The design document's name.
                 case Continent.WorldMix: return "World Mix";
                 default: return continent.ToString();
             }

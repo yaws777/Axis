@@ -26,7 +26,7 @@ namespace FlagQuiz
         public Button nameStartButton;
         public Button nameCancelButton;
 
-        private const int MaxStars = 3 * (3 * 7 + 1); // Stars x (modes x stages + globe challenge).
+        private const int MaxStars = 3 * (3 * 7 + 1); // Stars x (modes x stages + challenge mode).
 
         private bool newGame;
         private int namingSlot;

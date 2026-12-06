@@ -32,7 +32,7 @@ namespace FlagQuiz
 
         [Header("Rules")]
         [Tooltip("Questions in World Mix.")]
-        [Min(1)] public int questionsPerStage = 10;
+        [Min(1)] public int questionsPerStage = 5;
         [Min(1)] public int questionsPerContinent = 5;
         [Tooltip("Answer time for level 1, 2, ... Less time makes later levels harder.")]
         public float[] secondsPerLevel = { 20f, 17f, 15f, 13f, 11f, 10f, 8f };
@@ -67,7 +67,7 @@ namespace FlagQuiz
 
         [Header("Main Menu")]
         [Tooltip("Order: Guess the Flag, Guess the Country, Guess the Capital")]
-        public Button[] modeButtons; // The Globe Challenge button is added at run time.
+        public Button[] modeButtons; // The Challenge Mode button is added at run time.
         public Button menuBackButton;
         public Image menuBackIcon; // House picture on the title screen button.
         public TMP_Text slotText;
@@ -705,7 +705,7 @@ namespace FlagQuiz
             {
                 case GameMode.GuessFlag: return "Guess the Flag";
                 case GameMode.GuessCountry: return "Guess the Country";
-                case GameMode.GuessGlobe: return "Globe Challenge";
+                case GameMode.GuessGlobe: return "Challenge Mode";
                 default: return "Guess the Capital";
             }
         }

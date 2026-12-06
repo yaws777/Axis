@@ -6,14 +6,14 @@ using UnityEngine.UI;
 namespace FlagQuiz
 {
     /// <summary>
-    /// Globe Challenge: the globe spins, stops on a highlighted country and asks its name.
+    /// Challenge Mode: the globe spins, stops on a highlighted country and asks its name.
     /// Also holds the screen changes made at run time, so the scene needs no rebuild.
     /// </summary>
     public partial class GameManager
     {
         private const int ChallengePerContinent = 3; // 6 continents = 18 questions.
 
-        [Header("Globe Challenge")]
+        [Header("Challenge Mode")]
         [Min(1f)] public float challengeSeconds = 15f;
 
         private readonly GlobeData globeData = new GlobeData();
@@ -33,7 +33,7 @@ namespace FlagQuiz
 
             var buttons = new List<Button>(modeButtons);
             buttons.Add(CreditsScreen.CopyButton(buttons[buttons.Count - 1], menu,
-                "Globe Challenge", 0.32f, 0.2f, 0.68f, 0.3f));
+                "Challenge Mode", 0.32f, 0.2f, 0.68f, 0.3f));
             modeButtons = buttons.ToArray();
 
             for (int i = 0; i < modeButtons.Length; i++)
@@ -96,7 +96,7 @@ namespace FlagQuiz
             questions = built;
             continent = Continent.WorldMix; // Where its stars and best score are saved.
             ResetRound();
-            continentText.text = "Globe Challenge";
+            continentText.text = "Challenge Mode";
             questionSeconds = challengeSeconds;
             ShowPanel(gameplayPanel);
             ShowQuestion();

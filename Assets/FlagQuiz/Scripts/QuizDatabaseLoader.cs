@@ -109,7 +109,7 @@ namespace FlagQuiz
         }
 
         /// <summary>
-        /// Globe challenge: the same number of countries from every continent, in random order.
+        /// Challenge mode: the same number of countries from every continent, in random order.
         /// Wrong options are close neighbors of the right answer.
         /// </summary>
         public List<QuizQuestion> BuildChallenge(GlobeData globe, int perContinent)
